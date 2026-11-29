@@ -15,13 +15,7 @@ const LIEN_AMAZON = [
  * Sous-ensemble pour un relevé rapide (nuit / manuel) : boutique, occasion,
  * deal, marketplace, Google. Doit rester dans `PAGES`.
  */
-export const CANARIES = Object.freeze([
-  "amazon.fr",
-  "cdiscount.com",
-  "dealabs.com",
-  "vinted.fr",
-  "google.fr",
-]);
+export const CANARIES = Object.freeze(["amazon.fr", "cdiscount.com", "dealabs.com", "vinted.fr", "google.fr"]);
 
 export const PAGES = {
   "amazon.fr": { liste: "https://www.amazon.fr/s?k=casque+audio", fiche: LIEN_AMAZON },

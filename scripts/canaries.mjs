@@ -20,11 +20,9 @@ const statutPath = path.join(racine, "extension", "canaries", "statut.json");
 
 function chargerRegles() {
   const contexte = vm.createContext({ browser: {} });
-  vm.runInContext(
-    readFileSync(path.join(racine, "extension", "regles.js"), "utf8"),
-    contexte,
-    { filename: "regles.js" },
-  );
+  vm.runInContext(readFileSync(path.join(racine, "extension", "regles.js"), "utf8"), contexte, {
+    filename: "regles.js",
+  });
   return {
     revision: contexte.SansPrixReglesVersion.revision,
     regles: contexte.SansPrixRegles,
