@@ -378,5 +378,16 @@
         "content": "$1"
       }
     }
+  },
+  "popupCanariesVerifie": {
+    "message": "Kanarki sprawdzone: $WHEN$",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupCanariesJamais": {
+    "message": "Kanarki: brak sprawdzenia na żywo (npm run verifier:canaries)."
   }
 }

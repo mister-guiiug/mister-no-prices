@@ -378,5 +378,16 @@
         "content": "$1"
       }
     }
+  },
+  "popupCanariesVerifie": {
+    "message": "Kanaryalar son kontrol: $WHEN$",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupCanariesJamais": {
+    "message": "Kanaryalar: henüz canlı kontrol yok (npm run verifier:canaries)."
   }
 }

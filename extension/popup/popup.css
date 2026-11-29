@@ -356,6 +356,12 @@ footer p:empty {
   font-size: 0.75rem;
 }
 
+.canaries-statut {
+  margin: 0;
+  color: var(--discret);
+  font-size: 0.75rem;
+}
+
 .code-actions {
   display: flex;
   gap: 0.375rem;

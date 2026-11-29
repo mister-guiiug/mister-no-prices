@@ -5,6 +5,18 @@
 Releasing, deploying, keeping the listing and the rule catalogue up to date:
 what you need to know to maintain the extension.
 
+## Canaries
+
+Five sites for a fast live check (`scripts/pages.mjs` → `CANARIES`):
+
+```bash
+npm run canaries
+npm run verifier:canaries
+node scripts/canaries.mjs --marquer
+```
+
+GitHub workflow **Canaries** (nightly + manual) is informative only.
+
 ## Manifest and rules
 
 `host_permissions` and `content_scripts[0].matches` are **generated** from

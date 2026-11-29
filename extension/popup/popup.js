@@ -139,6 +139,23 @@
   // sinon « 17.1-11-2026 ».
   $("catalogue-revision").textContent = t("popupCatalogueRevision", isoler(catalogue.revision));
 
+  // Dernier relevé des sites canaries (extension/canaries/statut.json).
+  const ligneCanaries = $("canaries-statut");
+  try {
+    const statut = await (await fetch(browser.runtime.getURL("canaries/statut.json"))).json();
+    if (statut?.verifieLe) {
+      const quand = new Date(statut.verifieLe).toLocaleString(langue, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+      ligneCanaries.textContent = t("popupCanariesVerifie", isoler(quand));
+    } else {
+      ligneCanaries.textContent = t("popupCanariesJamais");
+    }
+  } catch {
+    ligneCanaries.hidden = true;
+  }
+
   // --- Le code parent ----------------------------------------------------------------
 
   async function rendreCode() {
