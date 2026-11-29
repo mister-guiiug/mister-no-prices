@@ -378,5 +378,16 @@
         "content": "$1"
       }
     }
+  },
+  "popupCanariesVerifie": {
+    "message": "Canaries zuletzt geprüft: $WHEN$",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupCanariesJamais": {
+    "message": "Canaries: noch keine Live-Prüfung (npm run verifier:canaries)."
   }
 }

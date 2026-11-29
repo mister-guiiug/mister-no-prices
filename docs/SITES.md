@@ -4,10 +4,26 @@
 
 What the extension hides, site by site, and what has been verified.
 
+## Canaries
+
+Five sites for a fast live check (store, deal, second-hand, marketplace, Google):
+
+`amazon.fr`, `cdiscount.com`, `dealabs.com`, `vinted.fr`, `google.fr`
+
+```bash
+npm run verifier:canaries          # local Firefox
+node scripts/canaries.mjs --marquer   # after a clean run: stamp extension/canaries/statut.json
+```
+
+GitHub Actions → workflow **Canaries** (nightly + manual): informative only
+(anti-bot must not block `main`). The popup shows the catalogue revision and,
+when stamped, the last live check date.
+
 ## Method
 
 `npm run verifier` starts Firefox on a throwaway profile with the extension
 installed, and visits a listing page then a product page for each site. It
+
 **reports every amount still readable** — not under a bar, not blurred, not
 off-screen, tab title included — dismisses cookie banners by refusing them,
 then flips the switch and the look from the popup and checks that the page

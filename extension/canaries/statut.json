@@ -1,0 +1,12 @@
+{
+  "revision": "2026-11-18.1",
+  "canaries": [
+    "amazon.fr",
+    "cdiscount.com",
+    "dealabs.com",
+    "vinted.fr",
+    "google.fr"
+  ],
+  "verifieLe": null,
+  "doc": "docs/SITES.md#canaries"
+}

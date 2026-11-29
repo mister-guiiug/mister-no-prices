@@ -5,6 +5,18 @@
 Publier, déployer, tenir la fiche et le catalogue des règles : ce qu’il faut
 savoir pour maintenir l’extension.
 
+## Canaries
+
+Cinq sites pour un relevé live rapide (`scripts/pages.mjs` → `CANARIES`) :
+
+```bash
+npm run canaries                 # aligne extension/canaries/statut.json
+npm run verifier:canaries        # Firefox sur ces cinq sites
+node scripts/canaries.mjs --marquer   # tamponne la date après un passage OK
+```
+
+Workflow GitHub **Canaries** (nuit + manuel) : informatif, ne bloque pas `main`.
+
 ## Manifeste et règles
 
 Les `host_permissions` et `content_scripts[0].matches` du manifeste sont

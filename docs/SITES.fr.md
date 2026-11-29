@@ -4,6 +4,21 @@
 
 Ce que l’extension masque, site par site, et ce qui en a été vérifié.
 
+## Canaries
+
+Cinq sites pour un relevé live rapide (boutique, deal, occasion, marketplace, Google) :
+
+`amazon.fr`, `cdiscount.com`, `dealabs.com`, `vinted.fr`, `google.fr`
+
+```bash
+npm run verifier:canaries            # Firefox local
+node scripts/canaries.mjs --marquer  # après un passage vert : date dans extension/canaries/statut.json
+```
+
+GitHub Actions → workflow **Canaries** (nuit + manuel) : informatif seulement
+(l’anti-robot ne doit pas bloquer `main`). Le popup affiche la révision du
+catalogue et, si marquée, la date du dernier relevé live.
+
 ## Méthode
 
 `npm run verifier` lance Firefox sur un profil jetable, extension installée, et

@@ -1,0 +1,80 @@
+# Relevé live des 5 sites canaries. Ne bloque pas les PR : anti-robot et
+# balisage tiers font rougir sans lien avec le code. Artefact + résumé.
+#
+#   npm run verifier:canaries   # local
+#   Actions → Canaries → Run workflow
+name: Canaries
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canaries
+  cancel-in-progress: true
+
+jobs:
+  relever:
+    name: Relever les sites canaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Firefox
+        uses: browser-actions/setup-firefox@v1
+
+      - name: Garde-fous canaries (PAGES + règles)
+        run: node scripts/canaries.mjs --verifier
+
+      - name: Relevé live
+        id: live
+        continue-on-error: true
+        env:
+          FIREFOX: firefox
+        run: |
+          set -o pipefail
+          npm run verifier:canaries 2>&1 | tee canaries-run.log
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Résumé
+        if: always()
+        run: |
+          {
+            echo "## Canaries"
+            echo
+            if [ "${{ steps.live.outcome }}" = "success" ]; then
+              echo "Relevé live : OK"
+            else
+              echo "Relevé live : échec ou partiel (anti-robot / balisage). Voir le log et les captures."
+              echo
+              echo "Ce job est informatif : il ne bloque pas \`main\`."
+            fi
+            echo
+            echo '```'
+            tail -n 80 canaries-run.log 2>/dev/null || echo "(pas de log)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canaries-captures
+          path: |
+            captures/
+            canaries-run.log
+          if-no-files-found: warn
+          retention-days: 14
