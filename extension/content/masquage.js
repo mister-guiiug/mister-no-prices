@@ -172,9 +172,7 @@
   function majTitre() {
     const courant = document.title;
     if (courant !== titreEcrit) titreDeLaPage = courant;
-    const voulu = actifIci()
-      ? masquerMontants(titreDeLaPage, "•••", { strict: reglages.strict })
-      : titreDeLaPage;
+    const voulu = actifIci() ? masquerMontants(titreDeLaPage, "•••", { strict: reglages.strict }) : titreDeLaPage;
     titreEcrit = voulu;
     if (courant !== voulu) document.title = voulu;
   }

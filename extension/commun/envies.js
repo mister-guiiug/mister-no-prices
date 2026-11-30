@@ -33,15 +33,7 @@
    * est mis à jour sur place (titre, prix…) : il garde son rang, que le parent
    * a pu choisir, et son prénom.
    */
-  async function ajouter({
-    url,
-    titre,
-    image = null,
-    prix = null,
-    devise = null,
-    site = null,
-    partial = false,
-  }) {
+  async function ajouter({ url, titre, image = null, prix = null, devise = null, site = null, partial = false }) {
     const liste = await lire();
     const frais = { url, titre, image, prix, devise, site };
     if (partial) frais.partial = true;

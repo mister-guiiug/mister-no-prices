@@ -112,9 +112,7 @@
   bouton.addEventListener("click", async () => {
     // Relue au clic : le prix a pu arriver depuis, ou la variante changer.
     produit =
-      extraireProduit(document, regle.fiche) ??
-      extraireProduit(document, regle.fiche, { fallback: true }) ??
-      produit;
+      extraireProduit(document, regle.fiche) ?? extraireProduit(document, regle.fiche, { fallback: true }) ?? produit;
     if (!produit) return;
     if (dansLaListe) {
       await Envies.retirer(produit.url);

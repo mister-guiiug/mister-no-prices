@@ -8,8 +8,7 @@ import vm from "node:vm";
 const source = readFileSync(new URL("../extension/content/detection.js", import.meta.url), "utf8");
 const contexte = vm.createContext({});
 vm.runInContext(source, contexte);
-const { trouverMontants, trouverIndices, trouverAMasquer, masquerMontants, estFragment } =
-  contexte.SansPrixDetection;
+const { trouverMontants, trouverIndices, trouverAMasquer, masquerMontants, estFragment } = contexte.SansPrixDetection;
 
 /** Les montants trouvés, sous forme de texte (tableau du domaine courant). */
 const montants = (texte) => Array.from(trouverMontants(texte), ({ debut, fin }) => texte.slice(debut, fin));
