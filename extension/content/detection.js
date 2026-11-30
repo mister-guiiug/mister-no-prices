@@ -45,9 +45,61 @@
     return montants;
   }
 
+  // Mode « rien à inférer » : remises % et plages min–max sans symbole devise.
+  // « -25 % », « Économisez 30% », « Prix : 4 – 1549 », « 20 à 50 » (hors EUR déjà pris).
+  const REMISE = /(?:^|[^\d])(-?\d{1,3}\s?%(?:\s*(?:off|de\s*réduction|rabais))?)/giu;
+  const PLAGE =
+    /(?:prix|price|de|from|entre|between)?\s*(\d[\d\s.,'’]*)\s*(?:[–—−-]|\ba\b|\bto\b|\bà\b)\s*(\d[\d\s.,'’]*)/giu;
+
+  function chevauche(plages, debut, fin) {
+    return plages.some((p) => debut < p.fin && fin > p.debut);
+  }
+
+  /**
+   * Indices de prix sans devise (remises, fourchettes). À combiner aux montants
+   * quand le réglage `strict` est actif.
+   */
+  function trouverIndices(texte) {
+    const indices = [];
+    for (const m of texte.matchAll(REMISE)) {
+      const brut = m[1];
+      const debut = m.index + m[0].indexOf(brut);
+      indices.push({ debut, fin: debut + brut.length });
+    }
+    for (const m of texte.matchAll(PLAGE)) {
+      const debut = m.index;
+      const fin = debut + m[0].length;
+      // Ne pas re-masquer une plage déjà couverte par deux montants « 12 € – 20 € ».
+      if (!chevauche(trouverMontants(texte), debut, fin)) indices.push({ debut, fin });
+    }
+    indices.sort((a, b) => a.debut - b.debut);
+    return indices;
+  }
+
+  /** Montants, plus indices si `strict`. */
+  function trouverAMasquer(texte, { strict = false } = {}) {
+    const montants = trouverMontants(texte);
+    if (!strict) return montants;
+    const fusion = [...montants, ...trouverIndices(texte)];
+    fusion.sort((a, b) => a.debut - b.debut);
+    const horsChevauche = [];
+    for (const p of fusion) {
+      if (!chevauche(horsChevauche, p.debut, p.fin)) horsChevauche.push(p);
+    }
+    return horsChevauche;
+  }
+
   /** Le texte, chaque montant remplacé (le titre de l'onglet, par exemple). */
-  function masquerMontants(texte, remplacement = "•••") {
-    return texte.replace(MONTANT, remplacement);
+  function masquerMontants(texte, remplacement = "•••", { strict = false } = {}) {
+    const plages = trouverAMasquer(texte, { strict });
+    if (plages.length === 0) return texte;
+    let out = "";
+    let curseur = 0;
+    for (const { debut, fin } of plages) {
+      out += texte.slice(curseur, debut) + remplacement;
+      curseur = fin;
+    }
+    return out + texte.slice(curseur);
   }
 
   // Un morceau de prix éclaté : quelques chiffres, séparateurs ou symboles de
@@ -65,6 +117,8 @@
   globalThis.SansPrixDetection = Object.freeze({
     contientChiffre,
     trouverMontants,
+    trouverIndices,
+    trouverAMasquer,
     masquerMontants,
     estFragment,
   });

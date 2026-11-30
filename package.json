@@ -1,6 +1,6 @@
 {
   "name": "mister-no-prices",
-  "version": "1.8.3",
+  "version": "1.8.4",
   "private": true,
   "description": "Extension Firefox qui masque les prix sur Amazon, les grandes boutiques, les sites de petites annonces et d’occasion, et Google.",
   "license": "MIT",

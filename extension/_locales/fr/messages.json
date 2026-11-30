@@ -389,5 +389,13 @@
   },
   "popupCanariesJamais": {
     "message": "Canaries : pas encore de relevé live (npm run verifier:canaries)."
+  },
+  "popupStrict": {
+    "message": "Masquer aussi remises et fourchettes",
+    "description": "Mode strict : aussi %, « à partir de », min–max sans devise."
+  },
+  "listePartiel": {
+    "message": "partiel",
+    "description": "Badge sur un article ajouté sans données produit structurées."
   }
 }

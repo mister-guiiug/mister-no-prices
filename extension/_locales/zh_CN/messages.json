@@ -389,5 +389,13 @@
   },
   "popupCanariesJamais": {
     "message": "金丝雀：尚未进行在线检查（npm run verifier:canaries）"
+  },
+  "popupStrict": {
+    "message": "Hide discounts and price ranges too",
+    "description": "Strict mode: also mask %, « from », min–max without currency."
+  },
+  "listePartiel": {
+    "message": "partial",
+    "description": "Badge on a wish-list item added without structured product data."
   }
 }

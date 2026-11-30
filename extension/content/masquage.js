@@ -29,7 +29,8 @@
   "use strict";
 
   const { DEFAUTS, lire, suivre, masquageEnCours } = globalThis.SansPrixReglages;
-  const { contientChiffre, trouverMontants, masquerMontants, estFragment } = globalThis.SansPrixDetection;
+  const { contientChiffre, trouverMontants, trouverAMasquer, masquerMontants, estFragment } =
+    globalThis.SansPrixDetection;
   const { ATTRIBUT_ECLATE, trouverRegle, couvreChemin, construireFeuille } = globalThis.SansPrixMoteur;
 
   const NOM = "sans-prix";
@@ -123,7 +124,7 @@
     if (estFragment(texte)) marquerEclate(noeud);
 
     const nouvelles = [];
-    for (const { debut, fin } of trouverMontants(texte)) {
+    for (const { debut, fin } of trouverAMasquer(texte, { strict: reglages.strict })) {
       const plage = document.createRange();
       plage.setStart(noeud, debut);
       plage.setEnd(noeud, fin);
@@ -171,7 +172,7 @@
   function majTitre() {
     const courant = document.title;
     if (courant !== titreEcrit) titreDeLaPage = courant;
-    const voulu = actifIci() ? masquerMontants(titreDeLaPage) : titreDeLaPage;
+    const voulu = actifIci() ? masquerMontants(titreDeLaPage, "•••", { strict: reglages.strict }) : titreDeLaPage;
     titreEcrit = voulu;
     if (courant !== voulu) document.title = voulu;
   }
@@ -274,9 +275,18 @@
     majEtat();
   }
 
+  let strictVu = false;
+
   /** Attributs, surlignage et titre, d'après les réglages et le périmètre. */
   function majEtat() {
     poserAttributs();
+    // Le mode strict ajoute des plages (remises, fourchettes) : tout rescaner.
+    if (reglagesLus && reglages.strict !== strictVu) {
+      strictVu = reglages.strict;
+      for (const plage of plages) surlignage.delete(plage);
+      plages.clear();
+      if (document.documentElement) parcourir(document.documentElement);
+    }
     // Échoue fermé, comme la feuille : masqué tant que les réglages ne sont pas
     // lus — dans le périmètre.
     if (reglagesLus ? actifIci() : ici) CSS.highlights.set(NOM, surlignage);

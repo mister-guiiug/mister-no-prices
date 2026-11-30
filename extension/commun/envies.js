@@ -33,12 +33,17 @@
    * est mis à jour sur place (titre, prix…) : il garde son rang, que le parent
    * a pu choisir, et son prénom.
    */
-  async function ajouter({ url, titre, image = null, prix = null, devise = null, site = null }) {
+  async function ajouter({ url, titre, image = null, prix = null, devise = null, site = null, partial = false }) {
     const liste = await lire();
     const frais = { url, titre, image, prix, devise, site };
+    if (partial) frais.partial = true;
+    else delete frais.partial;
     const rang = liste.findIndex((a) => a.url === url);
-    if (rang >= 0) liste[rang] = { ...liste[rang], ...frais };
-    else liste.unshift({ ...frais, ajoute: Date.now() });
+    if (rang >= 0) {
+      const fusion = { ...liste[rang], ...frais };
+      if (!partial) delete fusion.partial;
+      liste[rang] = fusion;
+    } else liste.unshift({ ...frais, ajoute: Date.now() });
     await browser.storage.local.set({ [CLE]: liste.slice(0, MAX) });
   }
 

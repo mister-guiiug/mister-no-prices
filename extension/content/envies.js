@@ -111,7 +111,8 @@
 
   bouton.addEventListener("click", async () => {
     // Relue au clic : le prix a pu arriver depuis, ou la variante changer.
-    produit = extraireProduit(document, regle.fiche) ?? produit;
+    produit =
+      extraireProduit(document, regle.fiche) ?? extraireProduit(document, regle.fiche, { fallback: true }) ?? produit;
     if (!produit) return;
     if (dansLaListe) {
       await Envies.retirer(produit.url);
@@ -146,6 +147,10 @@
     if (!produit && essais < ESSAIS_MAX) {
       essais += 1;
       produit = extraireProduit(document, regle.fiche);
+      // Après les essais structurés : H1 / titre d'onglet (Marketplace, fiches pauvres).
+      if (!produit && essais >= ESSAIS_MAX) {
+        produit = extraireProduit(document, regle.fiche, { fallback: true });
+      }
       if (produit) montrer().catch(console.error);
     } else if (produit && reglages.envies && !hote.isConnected) {
       // Une application qui a retiré le bouton en réécrivant la page.
