@@ -130,6 +130,20 @@ describe("extraireProduit — données structurées", () => {
       null,
     );
   });
+
+  it("fallback : H1 / titre d'onglet si rien de structuré", () => {
+    const doc = {
+      URL: "https://www.facebook.com/marketplace/item/123",
+      title: "Vélo enfant 16 pouces | Marketplace",
+      querySelectorAll: () => [],
+      querySelector: (s) => (s === "h1" ? { textContent: "Vélo enfant 16 pouces bleu" } : null),
+    };
+    assert.equal(ctx.SansPrixProduit.extraireProduit(doc), null);
+    const p = ctx.SansPrixProduit.extraireProduit(doc, null, { fallback: true });
+    assert.equal(p.partial, true);
+    assert.equal(p.titre, "Vélo enfant 16 pouces bleu");
+    assert.equal(p.prix, null);
+  });
 });
 
 describe("extraireProduit — règle du site", () => {

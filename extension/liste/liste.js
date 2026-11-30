@@ -99,7 +99,13 @@
     lien.textContent = a.titre;
     const meta = document.createElement("p");
     meta.className = "meta";
-    meta.textContent = [a.site, a.ajoute ? formatDate.format(a.ajoute) : null].filter(Boolean).join(" · ");
+    meta.textContent = [
+      a.site,
+      a.partial ? t("listePartiel") : null,
+      a.ajoute ? formatDate.format(a.ajoute) : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
     const prix = document.createElement("p");
     prix.className = "prix";
     const montant = formatPrix(a.prix, a.devise);

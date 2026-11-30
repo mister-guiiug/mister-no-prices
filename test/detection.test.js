@@ -8,7 +8,8 @@ import vm from "node:vm";
 const source = readFileSync(new URL("../extension/content/detection.js", import.meta.url), "utf8");
 const contexte = vm.createContext({});
 vm.runInContext(source, contexte);
-const { trouverMontants, masquerMontants, estFragment } = contexte.SansPrixDetection;
+const { trouverMontants, trouverIndices, trouverAMasquer, masquerMontants, estFragment } =
+  contexte.SansPrixDetection;
 
 /** Les montants trouvés, sous forme de texte (tableau du domaine courant). */
 const montants = (texte) => Array.from(trouverMontants(texte), ({ debut, fin }) => texte.slice(debut, fin));
@@ -83,6 +84,27 @@ describe("masquerMontants — le titre de l'onglet", () => {
   });
   it("laisse un titre sans montant tel quel", () => {
     assert.equal(masquerMontants("Casque audio - Cdiscount"), "Casque audio - Cdiscount");
+  });
+});
+
+describe("mode strict — indices sans devise", () => {
+  const textes = (fn, texte) => Array.from(fn(texte), ({ debut, fin }) => texte.slice(debut, fin));
+
+  it("prend une remise en %", () => {
+    assert.deepEqual(textes(trouverIndices, "Économisez 25 %"), ["25 %"]);
+  });
+  it("prend une fourchette min–max", () => {
+    assert.match(textes(trouverIndices, "Prix : 4 – 1549").join(""), /4\s*[–—−-]\s*1549/);
+  });
+  it("strict combine montants et indices", () => {
+    const t = "Promo -30 % puis 12,99 €";
+    assert.deepEqual(montants(t), ["12,99 €"]);
+    const all = textes((x) => trouverAMasquer(x, { strict: true }), t);
+    assert.ok(all.some((s) => s.includes("30")));
+    assert.ok(all.some((s) => s.includes("12,99")));
+  });
+  it("masquerMontants strict couvre la remise dans le titre", () => {
+    assert.equal(masquerMontants("Casque -40 % off", "•••", { strict: true }), "Casque •••");
   });
 });
 

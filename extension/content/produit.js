@@ -231,12 +231,33 @@
     }
 
     /**
+     * Dernier recours quand la page ne publie rien de structuré : H1 ou titre
+     * d'onglet. Marqué `partial` — la liste d'envies l'affiche avec un badge.
+     */
+    function depuisFallback(doc) {
+      const h1 = texte(doc.querySelector("h1")?.textContent);
+      let titre = h1 || texte(doc.title);
+      // « Produit | Boutique.com » → garder le début utile.
+      titre = titre.replace(/\s+[|\-–—]\s+[^|\-–—]{1,60}$/u, "").trim();
+      if (titre.length < 8) return null;
+      let hote = "";
+      try {
+        hote = new URL(doc.URL).hostname.replace(/^www\./, "");
+      } catch {
+        /* */
+      }
+      if (hote && titre.toLowerCase() === hote.toLowerCase()) return null;
+      return { titre, image: null, prix: null, devise: null, partial: true };
+    }
+
+    /**
      * La fiche produit de la page, ou null.
      * @param {Document} doc
      * @param {{titre?: string, prix?: string, image?: string}} [fiche] sélecteurs de la règle du site
-     * @returns {{url: string, titre: string, image: string|null, prix: number|null, devise: string|null} | null}
+     * @param {{fallback?: boolean}} [opts] si true, H1 / titre d'onglet en dernier recours
+     * @returns {{url: string, titre: string, image: string|null, prix: number|null, devise: string|null, partial?: boolean} | null}
      */
-    function extraireProduit(doc, fiche) {
+    function extraireProduit(doc, fiche, opts = {}) {
       const sources = [
         depuisRegle(doc, fiche),
         depuisJsonLd(doc),
@@ -244,7 +265,14 @@
         depuisOpenGraph(doc),
       ].filter(Boolean);
       const champ = (nom) => sources.map((s) => s[nom]).find((v) => v != null && v !== "") ?? null;
-      const titre = champ("titre");
+      let titre = champ("titre");
+      let partial = false;
+      if (!titre && opts.fallback) {
+        const secours = depuisFallback(doc);
+        if (!secours) return null;
+        titre = secours.titre;
+        partial = true;
+      }
       if (!titre) return null;
       // Le prix et sa devise viennent de la même source : ne pas marier un prix
       // en dollars du JSON-LD avec l'euro d'Open Graph.
@@ -252,9 +280,14 @@
       return {
         url: adresseProduit(doc),
         titre: titre.slice(0, 300),
-        image: absolue(champ("image") ?? "", doc.URL),
-        prix: avecPrix?.prix ?? null,
-        devise: avecPrix ? (avecPrix.devise ?? sources.map((s) => s.devise).find(Boolean) ?? null) : null,
+        image: partial ? null : absolue(champ("image") ?? "", doc.URL),
+        prix: partial ? null : (avecPrix?.prix ?? null),
+        devise: partial
+          ? null
+          : avecPrix
+            ? (avecPrix.devise ?? sources.map((s) => s.devise).find(Boolean) ?? null)
+            : null,
+        ...(partial ? { partial: true } : {}),
       };
     }
 

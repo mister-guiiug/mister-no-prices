@@ -389,5 +389,13 @@
   },
   "popupCanariesJamais": {
     "message": "الكاناري: لا فحص مباشر بعد (npm run verifier:canaries)."
+  },
+  "popupStrict": {
+    "message": "Hide discounts and price ranges too",
+    "description": "Strict mode: also mask %, « from », min–max without currency."
+  },
+  "listePartiel": {
+    "message": "partial",
+    "description": "Badge on a wish-list item added without structured product data."
   }
 }

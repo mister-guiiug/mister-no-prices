@@ -12,7 +12,9 @@
  *   - `envies`       : le bouton ♥ « Ma liste » sur les fiches produit ;
  *   - `compteur`     : le nombre de prix masqués sur l'icône ;
  *   - `catalogueDistant` : relire chaque jour le catalogue des règles sur le
- *                      dépôt (une requête à GitHub, aucune donnée envoyée).
+ *                      dépôt (une requête à GitHub, aucune donnée envoyée) ;
+ *   - `strict`       : aussi masquer remises % et fourchettes min–max (« rien
+ *                      à inférer »), en plus des montants avec devise.
  */
 (() => {
   "use strict";
@@ -26,6 +28,7 @@
     envies: true,
     compteur: true,
     catalogueDistant: true,
+    strict: false,
   });
   // Une pause ne dépasse pas une journée : une valeur aberrante (horloge
   // déréglée, réglage abîmé) ne doit pas éteindre le masquage pour des années.
@@ -42,6 +45,7 @@
       envies: brut.envies !== false,
       compteur: brut.compteur !== false,
       catalogueDistant: brut.catalogueDistant !== false,
+      strict: brut.strict === true,
     };
   }
 

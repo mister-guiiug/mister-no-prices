@@ -129,6 +129,8 @@
     window.close();
   });
 
+  const strict = $("strict");
+  strict.addEventListener("change", () => ecrire({ strict: strict.checked }));
   const compteur = $("compteur");
   compteur.addEventListener("change", () => ecrire({ compteur: compteur.checked }));
 
@@ -217,6 +219,7 @@
     actif.checked = reglages.actif;
     for (const choix of styles) choix.checked = choix.value === reglages.style;
     enviesBouton.checked = reglages.envies;
+    strict.checked = reglages.strict;
     compteur.checked = reglages.compteur;
     caseCatalogue.checked = reglages.catalogueDistant;
     if (regleIci) site.checked = !reglages.sitesEteints.includes(regleIci.id);
